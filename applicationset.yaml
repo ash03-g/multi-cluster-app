@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: multi-cluster-nginx
+  namespace: argocd
+spec:
+  generators:
+    - clusters:
+        selector:
+          matchLabels:
+            env: dev
+  template:
+    metadata:
+      name: '{{name}}-nginx'
+    spec:
+      project: default
+      source:
+        repoURL: 'https://github.com/ash03-g/multi-cluster-app.git'
+        targetRevision: HEAD
+        path: base
+      destination:
+        server: '{{server}}'
+        namespace: default
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
